@@ -1,0 +1,25 @@
+{
+  "id": "seriesmetro",
+  "name": "SeriesMetro",
+  "version": "1.0.0",
+  "apiVersion": 14,
+  "entry": "plugin.js",
+  "description": "Series en español desde seriesmetro.net",
+  "author": "community",
+  "homepage": "https://www3.seriesmetro.net",
+  "category": "series",
+  "hosts": [
+    "www3.seriesmetro.net",
+    "image.tmdb.org",
+    "fastream.to"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve"
+  ],
+  "streamHosts": "any",
+  "color": "#2E86DE"
+}
