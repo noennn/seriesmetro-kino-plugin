@@ -214,7 +214,7 @@ export async function resolve(ref) {
       const embedUrl = absUrl(embedM[1].replace(/&#0?38;|&amp;/g, "&"));
       const embed = await fetchText(embedUrl);
       const media = mediaFromHtml(embed);
-      if (media) return { url: media, headers: { "Referer": embedUrl, "User-Agent": UA } };
+      if (media) return { url: media, headers: { "Referer": embedUrl, "User-Agent": UA, "Accept-Language": "es-MX,es;q=0.9,en;q=0.7" } };
     } catch (e) {
       if (e.code !== "unavailable" && e.code !== "timeout") throw e;
     }
