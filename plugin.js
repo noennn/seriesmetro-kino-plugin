@@ -91,14 +91,30 @@ export async function browse(ref, cursor) {
   return { items, next };
 }
 
+function castNames(html) {
+  const out = [];
+  const listM = html.match(/<ul class="cast-lst[^>]*>([\s\S]*?)<\/ul>/i);
+  if (!listM) return out;
+  const items = listM[1].match(/<li[^>]*>([\s\S]*?)<\/li>/gi) || [];
+  for (const li of items) {
+    const name = clean(li).split(/\s{2,}/)[0].trim();
+    if (name && out.indexOf(name) === -1) out.push(name);
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
 function parseSeriesInfo(html, ref) {
   const titleM = html.match(/<h1 class="entry-title">([\s\S]*?)<\/h1>/);
   const posterM = html.match(/<img[^>]+src="(\/\/image\.tmdb\.org\/t\/p\/w185\/[^"]+)"/);
   const descM = html.match(/<div class="description">\s*<p>([\s\S]*?)<\/p>/);
+  let overview = descM ? clean(descM[1]) : undefined;
+  const names = castNames(html);
+  if (names.length) overview = ((overview ? overview + " " : "") + "⭐ " + names.join(", ")).trim();
   return {
     title: clean(titleM ? titleM[1] : ref),
     poster: posterM ? absUrl(posterM[1].replace("/w185/", "/w500/")) : undefined,
-    overview: descM ? clean(descM[1]) : undefined,
+    overview,
   };
 }
 
@@ -144,6 +160,13 @@ export async function episodes(ref) {
   const slug = typeof ref === "string" && ref.indexOf("http") !== 0 ? ref : String(ref).split("/").filter(Boolean).pop();
   const html = await fetchText("/serie/" + encodeURIComponent(slug) + "/");
   const series = parseSeriesInfo(html, slug);
+  if (!series.overview || series.overview.indexOf("⭐") === -1) {
+    try {
+      const meta = await kino.meta({ type: "series", title: series.title });
+      const names = meta && Array.isArray(meta.cast) ? meta.cast.map((c) => c && c.name).filter(Boolean).slice(0, 5) : [];
+      if (names.length) series.overview = ((series.overview ? series.overview + " " : "") + "⭐ " + names.join(", ")).trim();
+    } catch (e) {}
+  }
   const all = parseEpisodeList(html);
   const seasons = [];
   const seenSeasons = new Set();
@@ -172,6 +195,22 @@ export async function episodes(ref) {
     })
     .sort((a, b) => a.season - b.season || a.number - b.number);
   return { series, episodes: list };
+}
+
+export async function details(ref) {
+  const slug = typeof ref === "string" && ref.indexOf("http") !== 0 ? ref : String(ref).split("/").filter(Boolean).pop();
+  const html = await fetchText("/serie/" + encodeURIComponent(slug) + "/");
+  const series = parseSeriesInfo(html, slug);
+  if (!series.overview || series.overview.indexOf("⭐") === -1) {
+    try {
+      const meta = await kino.meta({ type: "series", title: series.title });
+      const names = meta && Array.isArray(meta.cast) ? meta.cast.map((c) => c && c.name).filter(Boolean).slice(0, 5) : [];
+      if (names.length) series.overview = ((series.overview ? series.overview + " " : "") + "⭐ " + names.join(", ")).trim();
+    } catch (e) {}
+  }
+  const out = { title: series.title, poster: series.poster };
+  if (series.overview) out.overview = series.overview;
+  return out;
 }
 
 function unpack(p, a, c, k) {
