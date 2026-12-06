@@ -1,7 +1,7 @@
 {
   "id": "seriesmetro",
   "name": "SeriesMetro",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Series en español desde seriesmetro.net",

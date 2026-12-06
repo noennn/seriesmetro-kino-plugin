@@ -113,7 +113,7 @@ function parseSeriesInfo(html, ref) {
   const names = castNames(html);
   if (names.length) overview = ((overview ? overview + " " : "") + "⭐ " + names.join(", ")).trim();
   return {
-    title: clean(titleM ? titleM[1] : ref) + (names.length ? " ⭐ " + names[0] : ""),
+    title: clean(titleM ? titleM[1] : ref),
     poster: posterM ? absUrl(posterM[1].replace("/w185/", "/w500/")) : undefined,
     overview,
   };
@@ -167,7 +167,6 @@ export async function episodes(ref) {
       const names = meta && Array.isArray(meta.cast) ? meta.cast.map((c) => c && c.name).filter(Boolean).slice(0, 5) : [];
       if (names.length) {
         series.overview = ((series.overview ? series.overview + " " : "") + "⭐ " + names.join(", ")).trim();
-        series.title += " ⭐ " + names[0];
       }
     } catch (e) {}
   }
