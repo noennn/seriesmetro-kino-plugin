@@ -1,7 +1,7 @@
 {
   "id": "seriesmetro",
   "name": "SeriesMetro",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Series en español desde seriesmetro.net",
@@ -18,8 +18,12 @@
     "home",
     "browse",
     "episodes",
-    "resolve"
+    "resolve",
+    "screen"
   ],
+  "screen": {
+    "label": "Ficha"
+  },
   "streamHosts": "any",
   "color": "#2E86DE"
 }

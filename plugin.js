@@ -57,6 +57,7 @@ function parseCards(html) {
       poster: imgM ? absUrl(imgM[1]) : undefined,
       year: yearM ? clean(yearM[1]) : undefined,
       kind: "series",
+      open: { screen: { route: "serie", args: { slug } } },
     });
   }
   return out;
@@ -217,6 +218,49 @@ export async function details(ref) {
   const out = { title: series.title, poster: series.poster };
   if (series.overview) out.overview = series.overview;
   return out;
+}
+
+export async function screen({ route, args } = {}) {
+  const p = (route && route.params) || {};
+  const slug =
+    p.slug || p.ref ||
+    (p.args && (p.args.slug || p.args.ref)) ||
+    (args && (args.slug || args.ref)) ||
+    ((route && route.args && (route.args.slug || route.args.ref)) || "");
+  const html = await fetchText("/serie/" + encodeURIComponent(slug) + "/");
+  const parsed = parseSeriesInfo(html, slug);
+  let names = castNames(html);
+  const baseTitle = parsed.title.replace(/ ⭐ .*$/, "");
+  if (!names.length) {
+    try {
+      const meta = await kino.meta({ type: "series", title: baseTitle });
+      if (meta && Array.isArray(meta.cast)) names = meta.cast.map((c) => c && c.name).filter(Boolean).slice(0, 5);
+    } catch (e) {}
+  }
+  const children = [{ type: "Text", text: baseTitle, style: "h1" }];
+  if (parsed.poster) children.push({ type: "Image", url: parsed.poster, width: 200, height: 320, borderRadius: "small" });
+  children.push({
+    type: "Button",
+    label: "▶ Ver episodios",
+    variant: "primary",
+    onTap: { go: { title: { ref: slug, kind: "series", id: slug, title: baseTitle } } },
+  });
+  if (parsed.overview) children.push({ type: "Text", text: parsed.overview });
+  if (names.length) {
+    children.push({ type: "Text", text: "⭐ Actores — toca uno para buscar sus series:", style: "h3" });
+    for (const name of names) {
+      children.push({
+        type: "Button",
+        label: "⭐ " + name,
+        onTap: { go: { search: { q: name } } },
+      });
+    }
+  }
+  return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
+}
+
+export async function screenEvent() {
+  return null;
 }
 
 function unpack(p, a, c, k) {
